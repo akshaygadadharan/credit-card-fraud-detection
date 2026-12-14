@@ -1,0 +1,1 @@
+# Zero external dependencies — uses Python 3 standard library only (http.server, sqlite3, math, hmac, hashlib).

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisCard // Real-Time Credit Card Fraud Detection Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="workbench-shell">
+    <!-- Top Header & Live KPIs -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.5L12 2z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AEGIS<span class="brand-accent">CARD</span></h1>
+          <p class="brand-sub">Matte-Metal Card Sandbox &amp; ML Fraud Risk Workbench</p>
+        </div>
+      </div>
+
+      <div class="kpi-strip" aria-label="Audit Summary Metrics">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Scans</span>
+          <strong class="kpi-value" id="kpiTotal">0</strong>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <span class="kpi-label">Flagged</span>
+          <strong class="kpi-value" id="kpiFlagged">0</strong>
+        </div>
+        <div class="kpi-card kpi-ice">
+          <span class="kpi-label">Frozen Cards</span>
+          <strong class="kpi-value" id="kpiFrozen">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Avg Risk</span>
+          <strong class="kpi-value" id="kpiAvgRisk">0.0%</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Security Workbench -->
+    <main class="workbench-grid">
+      <!-- LEFT COLUMN: 3D Interactive Card + Transaction Context Form -->
+      <section class="panel panel-card-studio" aria-labelledby="studioHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="studioHeading">Interactive Virtual Card</h2>
+            <p class="panel-subtitle">Edit PAN, holder, expiry &amp; CVV directly on the card surface. Focusing CVV auto-flips.</p>
+          </div>
+          <div class="card-status-pills">
+            <span class="validity-pill is-neutral" id="cardValidityBadge" role="status" aria-live="polite">VALID • VISA</span>
+          </div>
+        </div>
+
+        <!-- 3D Flip Card Stage -->
+        <div class="card-stage">
+          <div class="card-scene" id="cardScene">
+            <div class="card-3d" id="card3d">
+              <!-- FRONT FACE -->
+              <div class="card-face card-front" aria-label="Virtual Credit Card Front">
+                <div class="card-metal-sheen" aria-hidden="true"></div>
+                <div class="card-front-top">
+                  <div class="card-hardware-group">
+                    <div class="emv-chip" aria-hidden="true">
+                      <span class="chip-line chip-h1"></span>
+                      <span class="chip-line chip-h2"></span>
+                      <span class="chip-line chip-v1"></span>
+                      <span class="chip-line chip-v2"></span>
+                      <span class="chip-core"></span>
+                    </div>
+                    <svg class="nfc-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <path d="M8.5 16.5a6.5 6.5 0 0 1 0-9"/>
+                      <path d="M12 18.5a9.5 9.5 0 0 1 0-13"/>
+                      <path d="M15.5 20.5a12.5 12.5 0 0 1 0-17"/>
+                    </svg>
+                  </div>
+                  <div class="network-badge" id="networkBadge" data-network="Visa" aria-label="Detected card network">
+                    <span class="network-emblem" aria-hidden="true"></span>
+                    <span class="network-label">VISA</span>
+                  </div>
+                </div>
+
+                <div class="card-number-row">
+                  <label class="card-field-label" for="cardNumber">CARD NUMBER</label>
+                  <input
+                    type="text"
+                    id="cardNumber"
+                    name="cardNumber"
+                    class="card-input card-input-number"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="19"
+                    value="4532 0151 1283 0366"
+                    placeholder="4111 •••• •••• 1111"
+                    aria-label="Card Number"
+                    aria-describedby="cardInlineError"
+                  >
+                </div>
+
+                <div class="card-front-bottom">
+                  <div class="card-holder-group">
+                    <label class="card-field-label" for="cardHolder">CARDHOLDER</label>
+                    <input
+                      type="text"
+                      id="cardHolder"
+                      name="cardHolder"
+                      class="card-input card-input-holder"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="32"
+                      value="AARAV MEHTA"
+                      placeholder="CARDHOLDER NAME"
+                      aria-label="Cardholder Name"
+                    >
+                  </div>
+                  <div class="card-expiry-group">
+                    <label class="card-field-label" for="cardExpiry">VALID THRU</label>
+                    <input
+                      type="text"
+                      id="cardExpiry"
+                      name="cardExpiry"
+                      class="card-input card-input-expiry"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="5"
+                      value="08/29"
+                      placeholder="MM/YY"
+                      aria-label="Expiry Month and Year MM/YY"
+                      aria-describedby="cardInlineError"
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- BACK FACE -->
+              <div class="card-face card-back" aria-label="Virtual Credit Card Back">
+                <div class="card-metal-sheen" aria-hidden="true"></div>
+                <div class="mag-stripe" aria-hidden="true"></div>
+
+                <div class="card-back-middle">
+                  <div class="signature-strip" aria-hidden="true">
+                    <span class="sig-label">AUTHORIZED SIGNATURE // NOT VALID UNLESS SIGNED</span>
+                  </div>
+                  <div class="cvv-plate">
+                    <label class="card-field-label" for="cardCvv">CVV / CVC</label>
+                    <input
+                      type="password"
+                      id="cardCvv"
+                      name="cardCvv"
+                      class="card-input card-input-cvv"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      maxlength="4"
+                      value="412"
+                      placeholder="•••"
+                      aria-label="Card Security Code CVV"
+                      aria-describedby="cardInlineError"
+                    >
+                  </div>
+                </div>
+
+                <div class="card-back-bottom">
+                  <div class="hologram-seal" aria-hidden="true">
+                    <span class="holo-ring"></span>
+                    <span class="holo-core">AEGIS</span>
+                  </div>
+                  <p class="card-back-disclaimer">
+                    Zero-PAN Retention Policy: Raw PAN &amp; CVV stay volatile in memory. Only HMAC-SHA256 token &amp; masked tail are audited.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optical Scan Laser Beam Overlay -->
+            <div class="card-scan-beam" id="cardScanBeam" aria-hidden="true"></div>
+
+            <!-- Simulated Card Freeze Frosted Overlay -->
+            <div class="card-frozen-overlay" id="cardFrozenOverlay" aria-hidden="true">
+              <div class="frozen-stamp">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+                <span class="frozen-title">CARD FROZEN</span>
+                <span class="frozen-sub">Issuer Security Lock Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Card Controls -->
+        <div class="card-controls-bar">
+          <button type="button" class="btn btn-silver" id="flipCardBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+              <path d="M3 21v-5h5"/>
+            </svg>
+            <span>Flip Card</span>
+          </button>
+
+          <button type="button" class="btn btn-freeze" id="freezeCardBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span id="freezeCardBtnText">Freeze Card</span>
+          </button>
+        </div>
+
+        <!-- Demo, Optical Scanner & Duplicate PAN Toolbar -->
+        <div class="card-v3-actions" role="group" aria-label="Demo, Scanner, and Clone Simulation Tools">
+          <button type="button" class="btn btn-utility" id="loadDemoCardBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+            <span>Load Demo Card</span>
+          </button>
+          <button type="button" class="btn btn-utility btn-utility-scan" id="openScannerBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+            </svg>
+            <span>Scan Card</span>
+          </button>
+          <button type="button" class="btn btn-utility btn-utility-clone" id="testDuplicateBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2"/>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+            </svg>
+            <span>Test Duplicate PAN</span>
+          </button>
+        </div>
+
+        <!-- Quick Luhn Test Card Pills -->
+        <div class="quick-cards-row">
+          <span class="quick-cards-label">Test BINs</span>
+          <div class="quick-test-cards" id="quickTestCards" role="group" aria-label="Quick Luhn Test Cards">
+            <button type="button" class="quick-card-pill" data-network="Visa">Visa</button>
+            <button type="button" class="quick-card-pill" data-network="Mastercard">Mastercard</button>
+            <button type="button" class="quick-card-pill" data-network="RuPay">RuPay</button>
+            <button type="button" class="quick-card-pill" data-network="Amex">Amex</button>
+          </div>
+        </div>
+
+        <div class="card-inline-error" id="cardInlineError" role="alert" aria-live="polite" hidden></div>
+
+        <!-- Sample Scenarios -->
+        <div class="scenario-section">
+          <div class="section-mini-head">
+            <span class="mini-title">One-Click Simulation Scenarios</span>
+            <span class="mini-hint">Valid Luhn BINs (Visa / MC / RuPay / Amex)</span>
+          </div>
+          <div class="scenario-buttons" id="scenarioButtons" role="group" aria-label="Sample Fraud Scenarios">
+            <button type="button" class="scenario-btn scenario-safe" data-scenario="safe">
+              <span class="scenario-dot" aria-hidden="true"></span>
+              <span>Safe Purchase</span>
+            </button>
+            <button type="button" class="scenario-btn scenario-borderline" data-scenario="borderline">
+              <span class="scenario-dot" aria-hidden="true"></span>
+              <span>Borderline Travel</span>
+            </button>
+            <button type="button" class="scenario-btn scenario-suspicious" data-scenario="suspicious">
+              <span class="scenario-dot" aria-hidden="true"></span>
+              <span>Suspicious Burst</span>
+            </button>
+            <button type="button" class="scenario-btn scenario-travel" data-scenario="mastercard_travel">
+              <span class="scenario-dot" aria-hidden="true"></span>
+              <span>Mastercard Travel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Transaction Context Form -->
+        <form id="txForm" class="tx-form" novalidate>
+          <div class="section-mini-head">
+            <span class="mini-title">Transaction Context &amp; Telemetry</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group field-amount-currency">
+              <label for="txAmount">Amount &amp; Currency</label>
+              <div class="amount-currency-row">
+                <div class="input-prefix-wrap">
+                  <span class="input-prefix" id="amountCurrencySymbol" aria-hidden="true">$</span>
+                  <input type="number" id="txAmount" name="txAmount" min="0.01" step="0.01" value="48.50" required>
+                </div>
+                <select id="txCurrency" name="txCurrency" aria-label="Transaction Currency">
+                  <option value="USD" selected>USD ($)</option>
+                  <option value="INR">INR (₹)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="label-with-chips">
+                <label for="txTime">Time (HH:MM)</label>
+                <div class="time-chips" aria-label="Quick time presets">
+                  <button type="button" class="time-chip" id="chipTimeNow" data-time-preset="now">Now</button>
+                  <button type="button" class="time-chip" id="chipTimeLateNight" data-time-preset="late_night">Late Night</button>
+                </div>
+              </div>
+              <input type="text" id="txTime" name="txTime" inputmode="numeric" maxlength="5" placeholder="14:30" value="14:30" required>
+            </div>
+
+            <div class="field-group">
+              <label for="merchantCategory">Merchant Category</label>
+              <select id="merchantCategory" name="merchantCategory">
+                <option value="grocery">Grocery &amp; Supermarket</option>
+                <option value="dining">Dining &amp; Cafe</option>
+                <option value="fuel">Fuel &amp; Transit</option>
+                <option value="online_retail">Online Retail</option>
+                <option value="travel">Airlines &amp; Travel</option>
+                <option value="electronics">Consumer Electronics</option>
+                <option value="luxury_jewelry">Luxury &amp; Jewelry</option>
+                <option value="crypto_digital">Crypto &amp; Digital Goods</option>
+                <option value="atm_cash">ATM &amp; Cash Advance</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="txCity">Current Transaction City</label>
+              <select id="txCity" name="txCity">
+                <option value="Mumbai">Mumbai, IN</option>
+                <option value="Bengaluru">Bengaluru, IN</option>
+                <option value="New York">New York, US</option>
+                <option value="London">London, UK</option>
+                <option value="Singapore">Singapore, SG</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="homeCity">Home / Previous City</label>
+              <select id="homeCity" name="homeCity">
+                <option value="Mumbai">Mumbai, IN</option>
+                <option value="Bengaluru">Bengaluru, IN</option>
+                <option value="New York">New York, US</option>
+                <option value="London">London, UK</option>
+                <option value="Singapore">Singapore, SG</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="hoursSinceLast">Hours Since Last Tx</label>
+              <input type="number" id="hoursSinceLast" name="hoursSinceLast" min="0" step="0.1" value="18.0" required>
+            </div>
+
+            <div class="field-group">
+              <label for="velocity10m">Swipes in Last 10m</label>
+              <input type="number" id="velocity10m" name="velocity10m" min="0" max="50" step="1" value="1" required>
+            </div>
+
+            <div class="field-group field-toggle">
+              <span class="toggle-title" id="isOnlineLabel">Channel &amp; Geo-Chain Controls</span>
+              <div class="toggle-stack">
+                <label class="switch-row" for="isOnline">
+                  <input type="checkbox" id="isOnline" name="isOnline" aria-labelledby="isOnlineLabel">
+                  <span class="switch-track" aria-hidden="true">
+                    <span class="switch-thumb"></span>
+                  </span>
+                  <span class="switch-caption">Online / Card-Not-Present (CNP)</span>
+                </label>
+
+                <label class="checkbox-row" for="useLastTxCity">
+                  <input type="checkbox" id="useLastTxCity" name="useLastTxCity" checked>
+                  <span class="checkbox-box" aria-hidden="true"></span>
+                  <span class="switch-caption">Auto-chain previous city from last card swipe</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-analyze" id="analyzeBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.35-4.35"/>
+              <path d="M11 8v6M8 11h6"/>
+            </svg>
+            <span>Analyze Fraud Risk</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN: Duplicate Resolver, Alert Banner, Risk Gauge, Geo-Map, Telemetry & Audit History -->
+      <section class="workbench-right" aria-label="Risk Analysis and Audit History">
+        <!-- High-Risk / Frozen Security Alert Banner -->
+        <div class="alert-banner" id="alertBanner" role="alert" aria-live="assertive" hidden>
+          <div class="alert-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="alert-copy">
+            <strong id="alertBannerTitle">High Fraud Risk Detected</strong>
+            <p id="alertBannerDetail">Anomalous velocity or geo-impossible travel detected.</p>
+          </div>
+          <div class="alert-actions">
+            <button type="button" class="btn btn-danger-sm" id="alertFreezeBtn">Freeze Card</button>
+            <button type="button" class="btn btn-ghost-sm" id="alertClearBtn">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- Duplicate / Cloned Card Detection & Resolution Panel -->
+        <div class="panel duplicate-panel" id="duplicatePanel" role="region" aria-labelledby="duplicatePanelHeading" hidden>
+          <div class="panel-header duplicate-header">
+            <div>
+              <h2 id="duplicatePanelHeading">Duplicate / Cloned PAN Detection</h2>
+              <p class="panel-subtitle" id="duplicateSummary">Multiple cardholder identities or expiries detected for the same PAN token.</p>
+            </div>
+            <span class="duplicate-badge" id="duplicateBadge">CLONE DETECTED</span>
+          </div>
+
+          <div class="duplicate-instances-list" id="duplicateInstancesList" aria-label="Card Instances Sharing This PAN"></div>
+
+          <div class="duplicate-actions" role="group" aria-label="Duplicate Card Resolution Actions">
+            <button type="button" class="btn btn-danger-sm" id="dupRevokeClonesBtn">Revoke Clones</button>
+            <button type="button" class="btn btn-silver btn-sm" id="dupAuthorizeJointBtn">Authorize Joint Card</button>
+            <button type="button" class="btn btn-freeze btn-sm" id="dupFreezeAllBtn">Freeze All</button>
+          </div>
+        </div>
+
+        <!-- Risk Gauge + Explainability Card -->
+        <div class="panel panel-risk-results">
+          <div class="panel-header">
+            <div>
+              <h2>ML Fraud Risk Assessment</h2>
+              <p class="panel-subtitle">Pure-Python L2 Logistic Regression + Non-Linear Interaction Scorer</p>
+            </div>
+            <div class="risk-header-right">
+              <span class="model-metrics-pill" id="modelMetricsPill" title="Holdout Validation Metrics">ROC-AUC -- • ACC --</span>
+              <div class="decision-badges">
+                <span class="risk-level-badge level-idle" id="riskLevelBadge">STANDBY</span>
+                <span class="decision-badge decision-idle" id="decisionBadge">AWAITING SCAN</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="risk-overview-grid">
+            <!-- SVG Risk Gauge (circle r=80, circumference = 2*pi*80 = 502.65) -->
+            <div class="gauge-wrap" aria-label="Fraud Risk Score Gauge">
+              <svg class="risk-gauge-svg" viewBox="0 0 200 200" width="188" height="188" role="img" aria-labelledby="riskScoreValue riskLevelBadge">
+                <defs>
+                  <linearGradient id="gaugeMetalTrack" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1e2532"/>
+                    <stop offset="100%" stop-color="#111620"/>
+                  </linearGradient>
+                </defs>
+                <circle class="gauge-track" cx="100" cy="100" r="80" fill="none" stroke="url(#gaugeMetalTrack)" stroke-width="14"/>
+                <circle
+                  id="riskGaugeArc"
+                  class="gauge-arc"
+                  cx="100"
+                  cy="100"
+                  r="80"
+                  fill="none"
+                  stroke="#94a3b8"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  stroke-dasharray="502.65"
+                  stroke-dashoffset="502.65"
+                  data-circumference="502.65"
+                  transform="rotate(-90 100 100)"
+                />
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-caption">RISK PROBABILITY</span>
+                <strong class="gauge-score" id="riskScoreValue">0.0%</strong>
+              </div>
+            </div>
+
+            <!-- Explainable Reason Tags & Feature Attribution -->
+            <div class="explain-column">
+              <div class="explain-block">
+                <h3 class="block-label">Explainable Signals</h3>
+                <div class="reason-tags" id="reasonTags">
+                  <span class="reason-tag is-neutral">Run an evaluation or pick a scenario to inspect risk signals.</span>
+                </div>
+              </div>
+
+              <div class="explain-block">
+                <h3 class="block-label">Feature Attribution Breakdown</h3>
+                <div class="feature-breakdown" id="featureBreakdown">
+                  <p class="empty-muted">Feature log-odds &amp; interaction weights will appear after scoring.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pure-SVG Geo-Jump Arc Map -->
+          <div class="geo-map-card" aria-label="Geo-Jump Trajectory Radar">
+            <div class="geo-map-head">
+              <span class="block-label">Geo-Jump Arc Radar</span>
+              <span class="geo-map-caption" id="geoMapCaption">Origin → Destination geo-trajectory will render on scan.</span>
+            </div>
+            <svg class="geo-map-svg" id="geoMapSvg" viewBox="0 0 360 150" role="img" aria-label="World equirectangular map showing origin and transaction city">
+              <g class="geo-grid" stroke="rgba(148,163,184,0.1)" stroke-width="0.6">
+                <line x1="0" y1="25" x2="360" y2="25"/>
+                <line x1="0" y1="50" x2="360" y2="50"/>
+                <line x1="0" y1="75" x2="360" y2="75" stroke-dasharray="3 3" stroke="rgba(148,163,184,0.2)"/>
+                <line x1="0" y1="100" x2="360" y2="100"/>
+                <line x1="0" y1="125" x2="360" y2="125"/>
+                <line x1="60" y1="0" x2="60" y2="150"/>
+                <line x1="120" y1="0" x2="120" y2="150"/>
+                <line x1="180" y1="0" x2="180" y2="150" stroke-dasharray="3 3" stroke="rgba(148,163,184,0.18)"/>
+                <line x1="240" y1="0" x2="240" y2="150"/>
+                <line x1="300" y1="0" x2="300" y2="150"/>
+              </g>
+              <g class="geo-continents" fill="rgba(148,163,184,0.14)" stroke="rgba(203,213,225,0.24)" stroke-width="0.7">
+                <!-- North America -->
+                <path d="M16,22 L48,16 L88,16 L122,22 L126,33 L108,43 L98,53 L86,62 L92,66 L80,66 L68,55 L54,48 L38,38 L20,30 Z"/>
+                <!-- Greenland -->
+                <path d="M126,9 L152,8 L156,18 L138,23 L126,18 Z"/>
+                <!-- South America -->
+                <path d="M98,66 L116,66 L136,75 L146,84 L136,98 L122,113 L114,122 L106,118 L104,96 L96,78 Z"/>
+                <!-- Europe -->
+                <path d="M170,44 L173,32 L185,22 L205,18 L220,21 L222,33 L212,42 L198,44 L184,45 Z"/>
+                <!-- Africa -->
+                <path d="M163,48 L182,45 L204,48 L216,56 L231,66 L223,82 L211,98 L199,105 L191,92 L185,76 L168,68 L161,58 Z"/>
+                <!-- Asia & India -->
+                <path d="M220,21 L258,15 L302,16 L346,21 L350,31 L332,40 L318,48 L302,56 L290,66 L282,58 L272,56 L264,68 L254,68 L248,54 L232,54 L220,46 Z"/>
+                <!-- Japan / Maritime SE Asia -->
+                <path d="M316,38 L324,36 L326,44 L318,47 Z"/>
+                <path d="M284,72 L306,72 L316,78 L296,81 L282,76 Z"/>
+                <!-- Australia -->
+                <path d="M294,86 L316,84 L332,92 L334,104 L320,108 L300,104 L292,95 Z"/>
+              </g>
+              <g id="geoArcLayer"></g>
+            </svg>
+          </div>
+
+          <!-- Velocity & Geo-Anomaly Telemetry Strip -->
+          <div class="telemetry-grid" aria-label="Velocity and Geo-Anomaly Telemetry">
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Geo Distance</span>
+              <strong class="telemetry-value" id="geoDistanceVal">0 km</strong>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Implied Travel Speed</span>
+              <strong class="telemetry-value" id="impliedSpeedVal">0 km/h</strong>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">10m / 1h Velocity</span>
+              <strong class="telemetry-value" id="velocitySummaryVal">1 / 1 tx</strong>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Cross-Border</span>
+              <strong class="telemetry-value" id="crossBorderVal">Domestic</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQLite3 Audit History Panel -->
+        <div class="panel panel-history">
+          <div class="panel-header history-header">
+            <div>
+              <h2>SQLite3 Security Audit Log</h2>
+              <p class="panel-subtitle">Zero-PAN masked ledger with analyst resolution controls • Click any row to inspect</p>
+            </div>
+            <div class="history-header-actions">
+              <button type="button" class="btn btn-ghost-sm" id="exportCsvBtn">Export CSV</button>
+              <button type="button" class="btn btn-ghost-sm" id="clearHistoryBtn">Clear History</button>
+            </div>
+          </div>
+
+          <div class="history-toolbar">
+            <div class="filter-tabs" id="historyFilters" role="tablist" aria-label="Filter Audit History">
+              <button type="button" class="filter-tab is-active" data-level="ALL" role="tab" aria-selected="true">All</button>
+              <button type="button" class="filter-tab" data-level="HIGH" role="tab" aria-selected="false">High</button>
+              <button type="button" class="filter-tab" data-level="MEDIUM" role="tab" aria-selected="false">Medium</button>
+              <button type="button" class="filter-tab" data-level="LOW" role="tab" aria-selected="false">Low</button>
+              <button type="button" class="filter-tab" data-level="FROZEN" role="tab" aria-selected="false">Frozen</button>
+            </div>
+          </div>
+
+          <div class="history-table-wrap">
+            <table class="history-table" aria-label="Evaluated Transaction Audit History">
+              <thead>
+                <tr>
+                  <th scope="col">Card / Network</th>
+                  <th scope="col">Amount &amp; Context</th>
+                  <th scope="col">Risk</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="historyList">
+                <tr class="history-empty-row">
+                  <td colspan="5">No transactions evaluated yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 6-Card Workbench Features Showcase -->
+    <section class="features-showcase" id="featuresShowcase" aria-labelledby="featuresHeading">
+      <div class="features-showcase-head">
+        <h2 id="featuresHeading">AegisCard Workbench Capabilities</h2>
+        <span class="mini-hint">Zero external frameworks • Zero raw PAN/CVV storage</span>
+      </div>
+      <div class="features-grid">
+        <article class="feature-tile">
+          <div class="feature-tile-icon" aria-hidden="true">01</div>
+          <h3>3D Metal Card &amp; Auto-Flip</h3>
+          <p>Pointer-reactive matte titanium card with EMV chip art, magnetic stripe, and automatic CVV back-flip.</p>
+        </article>
+        <article class="feature-tile">
+          <div class="feature-tile-icon" aria-hidden="true">02</div>
+          <h3>BIN &amp; Luhn Validation</h3>
+          <p>Instant network detection (Visa, Mastercard, RuPay, Amex), 4-6-5 / 4-4-4-4 formatting, and Luhn mod-10 checks.</p>
+        </article>
+        <article class="feature-tile">
+          <div class="feature-tile-icon" aria-hidden="true">03</div>
+          <h3>Pure-Python ML (ROC-AUC 0.90)</h3>
+          <p>L2-regularized Logistic Regression blended with non-linear geo-velocity scoring and holdout metrics.</p>
+        </article>
+        <article class="feature-tile">
+          <div class="feature-tile-icon" aria-hidden="true">04</div>
+          <h3>Optical Card Scanner</h3>
+          <p>Scan card images via drag-and-drop, webcam capture, preset card renders, or raw OCR text extraction.</p>
+        </article>
+        <article class="feature-tile">
+          <div class="feature-tile-icon" aria-hidden="true">05</div>
+          <h3>Duplicate / Cloned PAN Resolver</h3>
+          <p>Detects conflicting cardholder/expiry fingerprints sharing one PAN token and resolves clones or joint cards.</p>
+        </article>
+        <article class="feature-tile">
+          <div class="feature-tile-icon" aria-hidden="true">06</div>
+          <h3>Zero-PAN HMAC + SQLite3 Audit</h3>
+          <p>HMAC-SHA256 tokenization, masked PANs, geo-chained city telemetry, analyst dispositions, and CSV export.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Optical Card Scanner Modal / Drawer -->
+  <div class="scanner-modal-backdrop" id="scannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle" hidden>
+    <div class="scanner-modal-card">
+      <div class="scanner-modal-header">
+        <div>
+          <h2 id="scannerModalTitle">Optical Card Scanner &amp; OCR Extractor</h2>
+          <p class="panel-subtitle">Drop a card image, capture via webcam, or run a preset optical scan to populate the 3D card.</p>
+        </div>
+        <button type="button" class="btn btn-ghost-sm" id="closeScannerBtn" aria-label="Close Optical Scanner">Close</button>
+      </div>
+
+      <div class="scanner-presets-bar">
+        <span class="mini-title">Optical Scan Presets</span>
+        <div class="scanner-preset-buttons" id="scanPresetButtons" role="group" aria-label="Optical Card Scan Presets">
+          <button type="button" class="quick-card-pill" data-scan-preset="original_visa">Original Visa</button>
+          <button type="button" class="quick-card-pill" data-scan-preset="cloned_visa">Cloned Visa</button>
+          <button type="button" class="quick-card-pill" data-scan-preset="rupay_sample">RuPay Sample</button>
+        </div>
+      </div>
+
+      <div class="scanner-body-grid">
+        <!-- Left: Image Dropzone, Preview Canvas & Webcam -->
+        <div class="scanner-media-col">
+          <label class="scan-dropzone" id="scanDropZone" for="scanFileInput" tabindex="0">
+            <input type="file" id="scanFileInput" accept="image/*" hidden>
+            <span class="dropzone-title">Drop card image here or click to upload</span>
+            <span class="dropzone-sub">PNG, JPG, WebP • Local browser processing only</span>
+          </label>
+
+          <div class="scan-canvas-wrap">
+            <canvas id="scanPreviewCanvas" width="340" height="214" aria-label="Scanned Card Image Preview"></canvas>
+            <video id="scannerVideo" autoplay playsinline muted hidden aria-label="Webcam Live Preview"></video>
+          </div>
+
+          <div class="scanner-camera-controls">
+            <button type="button" class="btn btn-silver btn-sm" id="startCameraBtn">Start Webcam</button>
+            <button type="button" class="btn btn-silver btn-sm" id="captureCameraBtn" disabled>Capture Frame</button>
+            <span class="scanner-camera-status" id="scannerCameraStatus">Camera idle</span>
+          </div>
+        </div>
+
+        <!-- Right: OCR / Raw Text Parser & Result Readout -->
+        <div class="scanner-ocr-col">
+          <label class="field-label-sm" for="scanRawText">OCR / Card Text Buffer</label>
+          <textarea
+            id="scanRawText"
+            class="scan-textarea"
+            rows="6"
+            placeholder="Paste card text or filename metadata, e.g.&#10;4532 0151 1283 0366&#10;AARAV MEHTA&#10;VALID THRU 08/29  CVV 412"
+          ></textarea>
+
+          <div class="scanner-ocr-actions">
+            <button type="button" class="btn btn-silver btn-sm" id="parseScanBtn">Parse &amp; Extract</button>
+          </div>
+
+          <div class="scanner-result-box" id="scannerResultBox" role="status" aria-live="polite">
+            Ready to scan. Select a preset, drop an image, or paste OCR text.
+          </div>
+
+          <div class="scanner-apply-row">
+            <button type="button" class="btn btn-primary" id="applyScannedCardBtn">Apply Scanned Card</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="card.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
